@@ -1,0 +1,156 @@
+// --- database.js: 데이터베이스 설정 및 초기화 ---
+// 이 코드를 database.js 파일에 저장하세요.
+
+const sqlite3 = require('sqlite3').verbose();
+const db = new sqlite3.Database('./project_20x80.db', (err) => {
+    if (err) {
+        console.error('데이터베이스 연결 오류:', err.message);
+    } else {
+        console.log('SQLite 데이터베이스에 연결되었습니다.');
+        
+        // users 테이블 생성 (비밀번호는 해시 값 저장)
+        db.run(`CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            generation TEXT NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`, (err) => {
+            if (err) { console.error('users 테이블 생성 오류:', err.message); }
+        });
+
+        // topics 테이블 생성 및 초기 데이터 추가
+        db.run(`CREATE TABLE IF NOT EXISTS topics (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL
+        )`, (err) => {
+            if (err) {
+                console.error('topics 테이블 생성 오류:', err.message);
+            } else {
+                db.get(`SELECT COUNT(*) as count FROM topics`, (err, row) => {
+                    if (row.count === 0) {
+                        const stmt = db.prepare(`INSERT INTO topics (title, description) VALUES (?, ?)`);
+                        stmt.run('내가 어렸을 때 가장 좋아했던 놀이', '어르신들과 젊은 세대 모두 어린 시절의 추억을 공유하는 주제입니다.');
+                        stmt.run('스마트폰 없이 보낸 하루', '디지털 기기가 없던 시절의 삶에 대해 이야기합니다.');
+                        stmt.run('나에게 힘이 되어준 한마디', '서로에게 위로와 격려가 될 수 있는 이야기를 나눠보세요.');
+                        stmt.finalize();
+                        console.log('샘플 주제 데이터가 추가되었습니다.');
+                    }
+                });
+            }
+        });
+        
+        // letters 테이블 생성
+        db.run(`CREATE TABLE IF NOT EXISTS letters (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sender_id INTEGER NOT NULL,
+            receiver_id INTEGER,
+            topic_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            content TEXT NOT NULL,
+            is_read INTEGER DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (sender_id) REFERENCES users(id),
+            FOREIGN KEY (receiver_id) REFERENCES users(id),
+            FOREIGN KEY (topic_id) REFERENCES topics(id)
+        )`, (err) => {
+            if (err) { console.error('letters 테이블 생성 오류:', err.message); }
+        });
+    }
+});
+
+// 외부에서 db 객체를 사용할 수 있도록 export
+module.exports = db;
+
+
+// --- index.js: Express 서버 설정 및 라우팅 ---
+// 이 코드를 index.js 파일에 저장하세요.
+
+const express = require('express');
+const path = require('path');
+const db = require('./database');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// EJS를 뷰 엔진으로 설정
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// 정적 파일(public 폴더) 서빙 설정
+app.use(express.static(path.join(__dirname, 'public')));
+
+// 메인 페이지 라우트
+app.get('/', (req, res) => {
+    // topics 테이블의 모든 주제 목록을 조회
+    db.all('SELECT * FROM topics', [], (err, topics) => {
+        if (err) {
+            console.error('데이터 조회 오류:', err.message);
+            return res.status(500).send('서버 오류가 발생했습니다.');
+        }
+        
+        // 조회한 주제 데이터를 EJS 템플릿으로 전달하여 렌더링
+        res.render('index', { topics: topics });
+    });
+});
+
+// 서버 시작
+app.listen(PORT, () => {
+    console.log(`서버가 http://localhost:${PORT} 에서 실행 중입니다.`);
+});
+
+
+// --- views/index.ejs: 주제 목록을 보여주는 뷰 템플릿 ---
+// 이 코드를 views/index.ejs 파일에 저장하세요.
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>20 x 80</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f7f9; color: #333; }
+        header { background-color: #3f51b5; color: white; padding: 20px; text-align: center; }
+        header h1 { margin: 0; font-size: 2.5rem; }
+        header p { margin: 5px 0 0; font-size: 1.1rem; }
+        main { padding: 20px; max-width: 900px; margin: 20px auto; background-color: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #3f51b5; border-bottom: 2px solid #e0e0e0; padding-bottom: 10px; margin-top: 0; }
+        .topic-list { list-style: none; padding: 0; }
+        .topic-item { border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 15px; padding: 15px; transition: transform 0.2s, box-shadow 0.2s; }
+        .topic-item:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.1); }
+        .topic-title { font-weight: bold; font-size: 1.2rem; color: #333; }
+        .topic-description { margin-top: 5px; color: #666; font-size: 1rem; line-height: 1.5; }
+        .no-topics { text-align: center; color: #999; font-style: italic; }
+        footer { text-align: center; padding: 20px; color: #999; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>20 x 80</h1>
+        <p>세대 간 감성을 나누는 편지 교환 플랫폼</p>
+    </header>
+    
+    <main>
+        <h2>오늘의 주제</h2>
+        <ul class="topic-list">
+            <% if (topics && topics.length > 0) { %>
+                <% topics.forEach(function(topic) { %>
+                    <li class="topic-item">
+                        <div class="topic-title"><%= topic.title %></div>
+                        <div class="topic-description"><%= topic.description %></div>
+                    </li>
+                <% }); %>
+            <% } else { %>
+                <li class="no-topics">아직 진행 중인 주제가 없습니다.</li>
+            <% } %>
+        </ul>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 20 x 80</p>
+    </footer>
+</body>
+</html>
