@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 - 20 x 80</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .auth-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 16px 64px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            min-height: 600px;
+        }
+
+        .auth-form-section {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .auth-hero-section {
+            background: linear-gradient(135deg, #3f51b5 0%, #9c27b0 100%);
+            color: white;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-50px, -50px) rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero-title {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .hero-features {
+            list-style: none;
+            padding: 0;
+        }
+
+        .hero-features li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .hero-features i {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-header h1 {
+            color: #3f51b5;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .auth-header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: rgba(63, 81, 181, 0.1);
+            border-radius: 12px;
+            padding: 0.5rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.8rem;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .auth-tab.active {
+            background: #3f51b5;
+            color: white;
+        }
+
+        .auth-tab:not(.active) {
+            color: #3f51b5;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3f51b5;
+            box-shadow: 0 0 0 4px rgba(63, 81, 181, 0.1);
+        }
+
+        .social-login {
+            margin-bottom: 2rem;
+        }
+
+        .kakao-login-btn {
+            width: 100%;
+            background: #FEE500;
+            color: #000;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .kakao-login-btn:hover {
+            background: #FDD835;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(254, 229, 0, 0.3);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+            color: #999;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e0e0e0;
+            z-index: 1;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3f51b5, #9c27b0);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(63, 81, 181, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .generation-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .generation-option {
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .generation-option:hover {
+            border-color: #3f51b5;
+            background: rgba(63, 81, 181, 0.05);
+        }
+
+        .generation-option.selected {
+            border-color: #3f51b5;
+            background: rgba(63, 81, 181, 0.1);
+            color: #3f51b5;
+        }
+
+        .generation-option input[type="radio"] {
+            display: none;
+        }
+
+        .generation-option .icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .generation-option .title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .generation-option .description {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .back-to-home {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-home:hover {
+            transform: translateX(-5px);
+        }
+
+        @media (max-width: 768px) {
+            .auth-wrapper {
+                grid-template-columns: 1fr;
+                margin: 1rem;
+            }
+            
+            .auth-hero-section {
+                order: 2;
+                min-height: 200px;
+                padding: 2rem;
+            }
+            
+            .auth-form-section {
+                order: 1;
+                padding: 2rem;
+            }
+            
+            .hero-title {
+                font-size: 1.8rem;
+            }
+            
+            .auth-logo {
+                font-size: 2rem;
+            }
+            
+            .generation-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-wrapper">
+            <div class="auth-form-section">
+                <div class="auth-header">
+                    <h1><i class="fas fa-envelope-heart"></i> 20 x 80에 오신 것을 환영합니다</h1>
+                    <p>세대를 잇는 따뜻한 소통을 시작해보세요</p>
+                </div>
+
+                <div class="auth-tabs">
+                    <div class="auth-tab active" onclick="switchTab('login')">로그인</div>
+                    <div class="auth-tab" onclick="switchTab('signup')">회원가입</div>
+                </div>
+
+                <!-- 로그인 폼 -->
+                <form class="auth-form active" id="loginForm">
+                    <div class="social-login">
+                        <button type="button" class="kakao-login-btn" onclick="kakaoLogin()">
+                            <i class="fas fa-comment"></i>
+                            카카오톡으로 간편 로그인
+                        </button>
+                    </div>
+
+                    <div class="divider">
+                        <span>또는</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPhone">휴대폰 번호</label>
+                        <input type="tel" id="loginPhone" name="phone" placeholder="010-1234-5678" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">비밀번호</label>
+                        <input type="password" id="loginPassword" name="password" placeholder="비밀번호를 입력하세요" required>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-sign-in-alt"></i> 로그인
+                    </button>
+                </form>
+
+                <!-- 회원가입 폼 -->
+                <form class="auth-form" id="signupForm">
+                    <div class="social-login">
+                        <button type="button" class="kakao-login-btn" onclick="kakaoLogin()">
+                            <i class="fas fa-comment"></i>
+                            카카오톡으로 간편 가입
+                        </button>
+                    </div>
+
+                    <div class="divider">
+                        <span>또는</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupName">이름</label>
+                        <input type="text" id="signupName" name="name" placeholder="실명을 입력하세요" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupPhone">휴대폰 번호</label>
+                        <input type="tel" id="signupPhone" name="phone" placeholder="010-1234-5678" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupPassword">비밀번호</label>
+                        <input type="password" id="signupPassword" name="password" placeholder="8자 이상 입력하세요" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupPasswordConfirm">비밀번호 확인</label>
+                        <input type="password" id="signupPasswordConfirm" name="passwordConfirm" placeholder="비밀번호를 다시 입력하세요" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupAge">나이대</label>
+                        <select id="signupAge" name="age" required>
+                            <option value="">나이대를 선택하세요</option>
+                            <option value="20대">20-29세</option>
+                            <option value="30대">30-39세</option>
+                            <option value="40대">40-49세</option>
+                            <option value="50대">50-59세</option>
+                            <option value="60대">60-69세</option>
+                            <option value="70대">70-79세</option>
+                            <option value="80대 이상">80세 이상</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>주요 관심 세대</label>
+                        <div class="generation-selector">
+                            <div class="generation-option" onclick="selectGeneration('20대', 'signup')">
+                                <input type="radio" name="generation" value="20대" id="gen20_signup">
+                                <i class="fas fa-seedling icon"></i>
+                                <div class="title">젊은 세대와 소통</div>
+                                <div class="description">20-40대 분들과 대화</div>
+                            </div>
+                            <div class="generation-option" onclick="selectGeneration('80대', 'signup')">
+                                <input type="radio" name="generation" value="80대" id="gen80_signup">
+                                <i class="fas fa-tree icon"></i>
+                                <div class="title">어르신과 소통</div>
+                                <div class="description">60대 이상 분들과 대화</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-user-plus"></i> 회원가입
+                    </button>
+                </form>
+            </div>
+
+            <div class="auth-hero-section">
+                <a href="/" class="back-to-home">
+                    <i class="fas fa-arrow-left"></i>
+                    홈으로 돌아가기
+                </a>
+                
+                <div class="hero-content">
+                    <div class="auth-logo">20 x 80</div>
+                    <h2 class="hero-title">세대를 잇는 따뜻한 소통</h2>
+                    <p class="hero-subtitle">
+                        20대의 활기찬 에너지와 80대의 깊은 지혜가 만나는 특별한 공간에서
+                        진정한 세대 간 이해와 교감을 경험해보세요.
+                    </p>
+
+                    <ul class="hero-features">
+                        <li>
+                            <i class="fas fa-heart"></i>
+                            진솔한 마음을 담은 편지 교환
+                        </li>
+                        <li>
+                            <i class="fas fa-users"></i>
+                            세대 간 깊이 있는 소통
+                        </li>
+                        <li>
+                            <i class="fas fa-shield-alt"></i>
+                            안전하고 따뜻한 커뮤니티
+                        </li>
+                        <li>
+                            <i class="fas fa-clock"></i>
+                            언제나 열려있는 마음의 문
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 탭 전환
+        function switchTab(tabName) {
+            // 탭 버튼 상태 변경
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 폼 상태 변경
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            if (tabName === 'login') {
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.getElementById('signupForm').classList.add('active');
+            }
+        }
+
+        // 세대 선택
+        function selectGeneration(generation, formType) {
+            const selector = `.generation-selector .generation-option`;
+            document.querySelectorAll(selector).forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            event.target.closest('.generation-option').classList.add('selected');
+            
+            const radio = document.querySelector(`input[value="${generation}"]`);
+            if (radio) radio.checked = true;
+        }
+
+        // 카카오 로그인 (추후 구현)
+        function kakaoLogin() {
+            alert('카카오톡 로그인 기능은 곧 추가될 예정입니다.\n현재는 일반 회원가입을 이용해주세요.');
+        }
+
+        // 전화번호 형식 자동 변환
+        function formatPhoneNumber(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length >= 3 && value.length <= 7) {
+                value = value.replace(/(\d{3})(\d+)/, '$1-$2');
+            } else if (value.length > 7) {
+                value = value.replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3');
+            }
+            input.value = value;
+        }
+
+        // 전화번호 입력 필드에 이벤트 리스너 추가
+        document.addEventListener('DOMContentLoaded', function() {
+            const phoneInputs = document.querySelectorAll('input[type="tel"]');
+            phoneInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    formatPhoneNumber(this);
+                });
+            });
+        });
+
+        // 로그인 폼 제출
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const phone = document.getElementById('loginPhone').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!phone || !password) {
+                alert('모든 필드를 입력해주세요.');
+                return;
+            }
+            
+            // 제출 버튼 비활성화
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 로그인 중...';
+            submitButton.disabled = true;
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        phone: phone,
+                        password: password
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(result.message);
+                    // 사용자 정보를 로컬 스토리지에 저장 (간단한 방식)
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                    window.location.href = '/';
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('로그인 중 오류가 발생했습니다. 다시 시도해주세요.');
+            } finally {
+                // 제출 버튼 다시 활성화
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+            }
+        });
+
+        // 회원가입 폼 제출
+        document.getElementById('signupForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('signupName').value;
+            const phone = document.getElementById('signupPhone').value;
+            const password = document.getElementById('signupPassword').value;
+            const passwordConfirm = document.getElementById('signupPasswordConfirm').value;
+            const age = document.getElementById('signupAge').value;
+            const generation = document.querySelector('input[name="generation"]:checked')?.value;
+            
+            // 유효성 검사
+            if (!name || !phone || !password || !passwordConfirm || !age || !generation) {
+                alert('모든 필드를 입력해주세요.');
+                return;
+            }
+            
+            if (password !== passwordConfirm) {
+                alert('비밀번호가 일치하지 않습니다.');
+                return;
+            }
+            
+            if (password.length < 8) {
+                alert('비밀번호는 8자 이상이어야 합니다.');
+                return;
+            }
+            
+            // 전화번호 형식 검사
+            const phoneRegex = /^010-\d{4}-\d{4}$/;
+            if (!phoneRegex.test(phone)) {
+                alert('올바른 전화번호 형식을 입력해주세요. (010-1234-5678)');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        phone: phone,
+                        password: password,
+                        age: age,
+                        generation: generation
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('회원가입이 완료되었습니다! 로그인해주세요.');
+                    switchTab('login');
+                    document.getElementById('loginPhone').value = phone;
+                    document.getElementById('signupForm').reset();
+                } else {
+                    alert(result.message || '회원가입에 실패했습니다.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('회원가입 중 오류가 발생했습니다. 다시 시도해주세요.');
+            }
+        });
+    </script>
+</body>
+</html>

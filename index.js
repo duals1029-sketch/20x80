@@ -17,6 +17,114 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// 로그인/회원가입 페이지 라우트
+app.get('/auth', (req, res) => {
+    res.render('auth');
+});
+
+// 회원가입 API
+app.post('/api/register', (req, res) => {
+    const { name, phone, password, age, generation } = req.body;
+    
+    if (!name || !phone || !password || !age || !generation) {
+        return res.status(400).json({ 
+            success: false, 
+            message: '모든 필드를 입력해주세요.' 
+        });
+    }
+    
+    // 전화번호 중복 확인
+    db.get('SELECT * FROM users WHERE username = ?', [phone], (err, existingUser) => {
+        if (err) {
+            console.error('사용자 조회 오류:', err.message);
+            return res.status(500).json({ 
+                success: false, 
+                message: '서버 오류가 발생했습니다.' 
+            });
+        }
+        
+        if (existingUser) {
+            return res.status(400).json({ 
+                success: false, 
+                message: '이미 등록된 전화번호입니다.' 
+            });
+        }
+        
+        // 간단한 비밀번호 해싱 (실제로는 bcrypt 사용 권장)
+        const hashedPassword = Buffer.from(password).toString('base64');
+        
+        // 새 사용자 등록
+        db.run(`INSERT INTO users (username, password_hash, generation, name, age, phone) VALUES (?, ?, ?, ?, ?, ?)`,
+            [phone, hashedPassword, generation, name, age, phone], 
+            function(err) {
+                if (err) {
+                    console.error('사용자 등록 오류:', err.message);
+                    return res.status(500).json({ 
+                        success: false, 
+                        message: '회원가입에 실패했습니다.' 
+                    });
+                }
+                
+                res.json({ 
+                    success: true, 
+                    message: '회원가입이 완료되었습니다!',
+                    userId: this.lastID
+                });
+            });
+    });
+});
+
+// 로그인 API
+app.post('/api/login', (req, res) => {
+    const { phone, password } = req.body;
+    
+    if (!phone || !password) {
+        return res.status(400).json({ 
+            success: false, 
+            message: '전화번호와 비밀번호를 입력해주세요.' 
+        });
+    }
+    
+    // 사용자 조회
+    db.get('SELECT * FROM users WHERE username = ?', [phone], (err, user) => {
+        if (err) {
+            console.error('로그인 오류:', err.message);
+            return res.status(500).json({ 
+                success: false, 
+                message: '서버 오류가 발생했습니다.' 
+            });
+        }
+        
+        if (!user) {
+            return res.status(401).json({ 
+                success: false, 
+                message: '등록되지 않은 전화번호입니다.' 
+            });
+        }
+        
+        // 비밀번호 확인 (간단한 방식, 실제로는 bcrypt 사용 권장)
+        const storedPassword = Buffer.from(user.password_hash, 'base64').toString();
+        
+        if (password !== storedPassword) {
+            return res.status(401).json({ 
+                success: false, 
+                message: '비밀번호가 일치하지 않습니다.' 
+            });
+        }
+        
+        res.json({ 
+            success: true, 
+            message: '로그인되었습니다!',
+            user: {
+                id: user.id,
+                name: user.name,
+                phone: user.phone,
+                generation: user.generation
+            }
+        });
+    });
+});
+
 // 메인 페이지 라우트
 app.get('/', (req, res) => {
     // topics 테이블의 모든 주제 목록을 조회
