@@ -15,6 +15,7 @@ const db = new sqlite3.Database('./project_20x80.db', (err) => {
             name TEXT,
             age TEXT,
             phone TEXT,
+            birthdate TEXT,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )`, (err) => {
             if (err) { console.error('users 테이블 생성 오류:', err.message); }

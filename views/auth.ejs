@@ -437,33 +437,24 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="signupAge">나이대</label>
-                        <select id="signupAge" name="age" required>
-                            <option value="">나이대를 선택하세요</option>
-                            <option value="20대">20-29세</option>
-                            <option value="30대">30-39세</option>
-                            <option value="40대">40-49세</option>
-                            <option value="50대">50-59세</option>
-                            <option value="60대">60-69세</option>
-                            <option value="70대">70-79세</option>
-                            <option value="80대 이상">80세 이상</option>
-                        </select>
+                        <label for="signupBirthdate">생년월일</label>
+                        <input type="date" id="signupBirthdate" name="birthdate" required>
                     </div>
 
                     <div class="form-group">
                         <label>주요 관심 세대</label>
                         <div class="generation-selector">
-                            <div class="generation-option" onclick="selectGeneration('20대', 'signup')">
-                                <input type="radio" name="generation" value="20대" id="gen20_signup">
+                            <div class="generation-option" onclick="selectGeneration('미루', 'signup')">
+                                <input type="radio" name="generation" value="미루" id="gen20_signup">
                                 <i class="fas fa-seedling icon"></i>
-                                <div class="title">젊은 세대와 소통</div>
-                                <div class="description">20-40대 분들과 대화</div>
+                                <div class="title">미루 (생명이 자라는 나무)</div>
+                                <div class="description">청춘의 에너지와 꿈</div>
                             </div>
-                            <div class="generation-option" onclick="selectGeneration('80대', 'signup')">
-                                <input type="radio" name="generation" value="80대" id="gen80_signup">
+                            <div class="generation-option" onclick="selectGeneration('마루', 'signup')">
+                                <input type="radio" name="generation" value="마루" id="gen80_signup">
                                 <i class="fas fa-tree icon"></i>
-                                <div class="title">어르신과 소통</div>
-                                <div class="description">60대 이상 분들과 대화</div>
+                                <div class="title">마루 (으뜸, 꼭대기)</div>
+                                <div class="description">풍부한 경험과 지혜</div>
                             </div>
                         </div>
                     </div>
@@ -629,13 +620,22 @@
             const phone = document.getElementById('signupPhone').value;
             const password = document.getElementById('signupPassword').value;
             const passwordConfirm = document.getElementById('signupPasswordConfirm').value;
-            const age = document.getElementById('signupAge').value;
+            const birthdate = document.getElementById('signupBirthdate').value;
             const generation = document.querySelector('input[name="generation"]:checked')?.value;
             
             // 유효성 검사
-            if (!name || !phone || !password || !passwordConfirm || !age || !generation) {
+            if (!name || !phone || !password || !passwordConfirm || !birthdate || !generation) {
                 alert('모든 필드를 입력해주세요.');
                 return;
+            }
+            
+            // 나이 계산
+            const today = new Date();
+            const birth = new Date(birthdate);
+            let age = today.getFullYear() - birth.getFullYear();
+            const monthDiff = today.getMonth() - birth.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                age--;
             }
             
             if (password !== passwordConfirm) {
@@ -665,6 +665,7 @@
                         name: name,
                         phone: phone,
                         password: password,
+                        birthdate: birthdate,
                         age: age,
                         generation: generation
                     })

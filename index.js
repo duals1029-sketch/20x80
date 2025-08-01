@@ -24,9 +24,9 @@ app.get('/auth', (req, res) => {
 
 // 회원가입 API
 app.post('/api/register', (req, res) => {
-    const { name, phone, password, age, generation } = req.body;
+    const { name, phone, password, birthdate, age, generation } = req.body;
     
-    if (!name || !phone || !password || !age || !generation) {
+    if (!name || !phone || !password || !birthdate || !generation) {
         return res.status(400).json({ 
             success: false, 
             message: '모든 필드를 입력해주세요.' 
@@ -54,8 +54,8 @@ app.post('/api/register', (req, res) => {
         const hashedPassword = Buffer.from(password).toString('base64');
         
         // 새 사용자 등록
-        db.run(`INSERT INTO users (username, password_hash, generation, name, age, phone) VALUES (?, ?, ?, ?, ?, ?)`,
-            [phone, hashedPassword, generation, name, age, phone], 
+        db.run(`INSERT INTO users (username, password_hash, generation, name, age, phone, birthdate) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [phone, hashedPassword, generation, name, age, phone, birthdate], 
             function(err) {
                 if (err) {
                     console.error('사용자 등록 오류:', err.message);
