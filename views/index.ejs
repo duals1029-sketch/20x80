@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>20 x 80 - 세대 간 소통 플랫폼</title>
+    <link rel="stylesheet" href="/style.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-envelope-heart"></i> 20 x 80</h1>
+            <p>세대 간 감성을 나누는 편지 교환 플랫폼</p>
+        </div>
+    </header>
+    
+    <main>
+        <section class="intro-section">
+            <h2><i class="fas fa-lightbulb"></i> 오늘의 주제</h2>
+            <p class="intro-text">마음을 나누고 세대를 잇는 특별한 이야기 주제들을 만나보세요.</p>
+        </section>
+
+        <section class="topics-section">
+            <% if (topics && topics.length > 0) { %>
+                <ul class="topic-list">
+                    <% topics.forEach(function(topic, index) { %>
+                        <li class="topic-item" data-topic-id="<%= topic.id %>">
+                            <div class="topic-header">
+                                <span class="topic-number">#<%= index + 1 %></span>
+                                <i class="fas fa-comments topic-icon"></i>
+                            </div>
+                            <div class="topic-content">
+                                <h3 class="topic-title"><%= topic.title %></h3>
+                                <p class="topic-description"><%= topic.description %></p>
+                            </div>
+                            <div class="topic-actions">
+                                <button class="btn btn-primary" onclick="startConversation(<%= topic.id %>)">
+                                    <i class="fas fa-pen"></i> 편지 쓰기
+                                </button>
+                                <button class="btn btn-secondary" onclick="viewLetters(<%= topic.id %>)">
+                                    <i class="fas fa-eye"></i> 편지 보기
+                                </button>
+                            </div>
+                        </li>
+                    <% }); %>
+                </ul>
+            <% } else { %>
+                <div class="no-topics">
+                    <i class="fas fa-inbox"></i>
+                    <h3>아직 진행 중인 주제가 없습니다</h3>
+                    <p>새로운 주제가 곧 추가될 예정입니다. 잠시만 기다려주세요!</p>
+                </div>
+            <% } %>
+        </section>
+
+        <section class="features-section">
+            <h2><i class="fas fa-heart"></i> 20 x 80이 특별한 이유</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-users"></i>
+                    <h3>세대 간 소통</h3>
+                    <p>20대와 80대가 만나 서로의 경험과 지혜를 나눕니다</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-envelope-open-text"></i>
+                    <h3>감성적 편지</h3>
+                    <p>진솔한 마음을 담은 편지로 깊이 있는 소통을 경험하세요</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>시대를 넘나드는 이야기</h3>
+                    <p>과거와 현재, 미래에 대한 다양한 관점을 공유합니다</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2024 20 x 80 - 세대를 잇는 소통의 다리</p>
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-info-circle"></i> 소개</a>
+                <a href="#"><i class="fas fa-question-circle"></i> 도움말</a>
+                <a href="#"><i class="fas fa-shield-alt"></i> 개인정보처리방침</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 편지 쓰기 기능 (향후 구현 예정)
+        function startConversation(topicId) {
+            alert(`주제 ID ${topicId}에 대한 편지 쓰기 기능이 곧 추가될 예정입니다.`);
+        }
+
+        // 편지 보기 기능 (향후 구현 예정)
+        function viewLetters(topicId) {
+            alert(`주제 ID ${topicId}의 편지들을 보는 기능이 곧 추가될 예정입니다.`);
+        }
+
+        // 주제 카드에 호버 효과 추가
+        document.addEventListener('DOMContentLoaded', function() {
+            const topicItems = document.querySelectorAll('.topic-item');
+            topicItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
