@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>편지 쓰기 - 20 x 80</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .write-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .write-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .write-header h1 {
+            color: #3f51b5;
+            margin-bottom: 1rem;
+            font-size: 2.2rem;
+        }
+
+        .topic-info {
+            background: rgba(63, 81, 181, 0.1);
+            border-left: 4px solid #3f51b5;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .topic-info h3 {
+            color: #3f51b5;
+            margin-bottom: 0.5rem;
+        }
+
+        .letter-form {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3f51b5;
+            box-shadow: 0 0 0 4px rgba(63, 81, 181, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 300px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .generation-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .generation-option {
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .generation-option:hover {
+            border-color: #3f51b5;
+            background: rgba(63, 81, 181, 0.05);
+        }
+
+        .generation-option.selected {
+            border-color: #3f51b5;
+            background: rgba(63, 81, 181, 0.1);
+            color: #3f51b5;
+        }
+
+        .generation-option input[type="radio"] {
+            display: none;
+        }
+
+        .generation-option .icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .generation-option .title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .generation-option .description {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            min-width: 150px;
+        }
+
+        .btn-cancel {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+            border: 1px solid rgba(108, 117, 125, 0.2);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(108, 117, 125, 0.2);
+        }
+
+        .character-count {
+            text-align: right;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .writing-tips {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .writing-tips h4 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .writing-tips ul {
+            margin: 0;
+            padding-left: 1.2rem;
+            color: #856404;
+        }
+
+        .writing-tips li {
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .generation-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .write-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-envelope-heart"></i> 20 x 80</h1>
+            <p>세대 간 감성을 나누는 편지 교환 플랫폼</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="write-container">
+            <div class="write-header">
+                <h1><i class="fas fa-pen-fancy"></i> 마음을 담은 편지 쓰기</h1>
+                <div class="topic-info">
+                    <h3><%= topic.title %></h3>
+                    <p><%= topic.description %></p>
+                </div>
+            </div>
+
+            <form class="letter-form" id="letterForm">
+                <div class="writing-tips">
+                    <h4><i class="fas fa-lightbulb"></i> 편지 쓰기 팁</h4>
+                    <ul>
+                        <li>진솔한 마음으로 자신의 경험과 생각을 공유해보세요</li>
+                        <li>상대방의 세대에 대한 궁금한 점이나 배우고 싶은 점을 물어보세요</li>
+                        <li>존중하는 마음으로 따뜻한 표현을 사용해주세요</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label for="generation">
+                        <i class="fas fa-user"></i> 나의 세대를 선택해주세요
+                    </label>
+                    <div class="generation-selector">
+                        <div class="generation-option" onclick="selectGeneration('20대')">
+                            <input type="radio" name="generation" value="20대" id="gen20">
+                            <i class="fas fa-seedling icon"></i>
+                            <div class="title">20대</div>
+                            <div class="description">청춘의 에너지와 꿈</div>
+                        </div>
+                        <div class="generation-option" onclick="selectGeneration('80대')">
+                            <input type="radio" name="generation" value="80대" id="gen80">
+                            <i class="fas fa-tree icon"></i>
+                            <div class="title">80대</div>
+                            <div class="description">풍부한 경험과 지혜</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="title">
+                        <i class="fas fa-heading"></i> 편지 제목
+                    </label>
+                    <input type="text" id="title" name="title" placeholder="편지의 제목을 입력해주세요" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="content">
+                        <i class="fas fa-heart"></i> 편지 내용
+                    </label>
+                    <textarea id="content" name="content" placeholder="여기에 마음을 담은 편지를 써주세요...
+
+예시:
+안녕하세요! 저는 [나이]세 [직업/상황]입니다.
+이 주제에 대해 제 경험을 나누고 싶어서 편지를 씁니다.
+
+[자신의 경험이나 생각을 구체적으로 작성]
+
+그리고 다른 세대 분들께 궁금한 점이 있습니다:
+[질문이나 궁금한 점 작성]
+
+따뜻한 답장 기다리겠습니다." required></textarea>
+                    <div class="character-count">
+                        <span id="currentCount">0</span> / 1000자
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/" class="btn btn-cancel btn-large">
+                        <i class="fas fa-arrow-left"></i> 돌아가기
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i class="fas fa-paper-plane"></i> 편지 보내기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2024 20 x 80 - 세대를 잇는 소통의 다리</p>
+        </div>
+    </footer>
+
+    <script>
+        let selectedGeneration = '';
+
+        // 세대 선택 함수
+        function selectGeneration(generation) {
+            // 모든 옵션에서 selected 클래스 제거
+            document.querySelectorAll('.generation-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // 선택된 옵션에 selected 클래스 추가
+            event.target.closest('.generation-option').classList.add('selected');
+            
+            // 라디오 버튼 선택
+            const radio = document.querySelector(`input[value="${generation}"]`);
+            radio.checked = true;
+            selectedGeneration = generation;
+        }
+
+        // 글자 수 카운터
+        const contentTextarea = document.getElementById('content');
+        const currentCount = document.getElementById('currentCount');
+
+        contentTextarea.addEventListener('input', function() {
+            const count = this.value.length;
+            currentCount.textContent = count;
+            
+            if (count > 1000) {
+                currentCount.style.color = '#dc3545';
+            } else if (count > 800) {
+                currentCount.style.color = '#ffc107';
+            } else {
+                currentCount.style.color = '#666';
+            }
+        });
+
+        // 폼 제출 처리
+        document.getElementById('letterForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('title').value.trim();
+            const content = document.getElementById('content').value.trim();
+            const generation = document.querySelector('input[name="generation"]:checked')?.value;
+            
+            // 유효성 검사
+            if (!title) {
+                alert('편지 제목을 입력해주세요.');
+                return;
+            }
+            
+            if (!content) {
+                alert('편지 내용을 입력해주세요.');
+                return;
+            }
+            
+            if (!generation) {
+                alert('세대를 선택해주세요.');
+                return;
+            }
+            
+            if (content.length > 1000) {
+                alert('편지 내용은 1000자를 초과할 수 없습니다.');
+                return;
+            }
+            
+            // 제출 버튼 비활성화
+            const submitButton = document.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 전송 중...';
+            submitButton.disabled = true;
+            
+            try {
+                const response = await fetch(window.location.pathname, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        content: content,
+                        generation: generation
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(result.message);
+                    window.location.href = '/';
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('편지 전송 중 오류가 발생했습니다. 다시 시도해주세요.');
+            } finally {
+                // 제출 버튼 다시 활성화
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+            }
+        });
+
+        // 페이지 로드 시 제목에 포커스
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('title').focus();
+        });
+    </script>
+</body>
+</html>

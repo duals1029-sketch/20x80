@@ -5,6 +5,8 @@ This is a web application called "Project 20x80" that appears to be designed for
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+User preference: Korean language interface and content.
+User interest: Logo integration and letter writing interface design.
 
 # System Architecture
 

@@ -36,12 +36,12 @@
                                 <p class="topic-description"><%= topic.description %></p>
                             </div>
                             <div class="topic-actions">
-                                <button class="btn btn-primary" onclick="startConversation(<%= topic.id %>)">
+                                <a href="/write/<%= topic.id %>" class="btn btn-primary">
                                     <i class="fas fa-pen"></i> 편지 쓰기
-                                </button>
-                                <button class="btn btn-secondary" onclick="viewLetters(<%= topic.id %>)">
+                                </a>
+                                <a href="/letters/<%= topic.id %>" class="btn btn-secondary">
                                     <i class="fas fa-eye"></i> 편지 보기
-                                </button>
+                                </a>
                             </div>
                         </li>
                     <% }); %>
@@ -89,16 +89,6 @@
     </footer>
 
     <script>
-        // 편지 쓰기 기능 (향후 구현 예정)
-        function startConversation(topicId) {
-            alert(`주제 ID ${topicId}에 대한 편지 쓰기 기능이 곧 추가될 예정입니다.`);
-        }
-
-        // 편지 보기 기능 (향후 구현 예정)
-        function viewLetters(topicId) {
-            alert(`주제 ID ${topicId}의 편지들을 보는 기능이 곧 추가될 예정입니다.`);
-        }
-
         // 주제 카드에 호버 효과 추가
         document.addEventListener('DOMContentLoaded', function() {
             const topicItems = document.querySelectorAll('.topic-item');
