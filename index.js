@@ -164,7 +164,17 @@ app.get('/write/:topicId', (req, res) => {
 // 편지 저장 라우트
 app.post('/write/:topicId', (req, res) => {
     const topicId = req.params.topicId;
-    const { title, content, generation } = req.body;
+    const { 
+        title, 
+        content, 
+        generation, 
+        stationeryType = 'classic',
+        voiceEnabled = 0,
+        voiceType = null,
+        hasPhoto = 0,
+        photoPath = null,
+        isOffline = 0
+    } = req.body;
     
     if (!title || !content || !generation) {
         return res.status(400).json({ 
@@ -172,10 +182,36 @@ app.post('/write/:topicId', (req, res) => {
             message: '모든 필드를 입력해주세요.' 
         });
     }
+
+    // 언어 필터링 검사
+    const inappropriatePatterns = [
+        /\d{2,3}-\d{3,4}-\d{4}/, // 전화번호
+        /\d{5}-\d{3}/, // 우편번호
+        /(만나|만남|데이트|연애)/i, // 만남 관련
+        /(주소|집|댁|거주지)/i, // 주소 관련
+        /(성적|섹스|몸|은밀)/i, // 성적 콘텐츠
+        /(돈|금액|계좌|송금)/i // 금전 관련
+    ];
+    
+    let contentFiltered = 0;
+    for (let pattern of inappropriatePatterns) {
+        if (pattern.test(title) || pattern.test(content)) {
+            contentFiltered = 1;
+            break;
+        }
+    }
     
     // 편지를 데이터베이스에 저장 (임시로 sender_id는 1로 설정)
-    db.run(`INSERT INTO letters (sender_id, topic_id, title, content) VALUES (?, ?, ?, ?)`,
-        [1, topicId, title, content], 
+    db.run(`INSERT INTO letters (
+        sender_id, topic_id, title, content, stationery_type, 
+        voice_enabled, voice_type, has_photo, photo_path, 
+        is_offline, content_filtered
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+            1, topicId, title, content, stationeryType,
+            voiceEnabled, voiceType, hasPhoto, photoPath,
+            isOffline, contentFiltered
+        ], 
         function(err) {
             if (err) {
                 console.error('편지 저장 오류:', err.message);
@@ -185,10 +221,16 @@ app.post('/write/:topicId', (req, res) => {
                 });
             }
             
+            let message = '편지가 성공적으로 전달되었습니다!';
+            if (contentFiltered) {
+                message += ' (내용 검토가 필요한 부분이 있어 검수 후 전달됩니다)';
+            }
+            
             res.json({ 
                 success: true, 
-                message: '편지가 성공적으로 전달되었습니다!',
-                letterId: this.lastID
+                message: message,
+                letterId: this.lastID,
+                contentFiltered: contentFiltered
             });
         });
 });

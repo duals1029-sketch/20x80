@@ -199,6 +199,157 @@
             font-size: 0.9rem;
         }
 
+        /* 새로운 기능 스타일 */
+        .letter-options {
+            background: rgba(255, 248, 220, 0.8);
+            border-left: 4px solid #ffc107;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .letter-options h4 {
+            color: #856404;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .feature-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ffc107);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            margin-left: 0.5rem;
+            font-weight: 600;
+        }
+
+        .stationery-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .stationery-option {
+            text-align: center;
+            cursor: pointer;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .stationery-option:hover,
+        .stationery-option.selected {
+            border-color: #3f51b5;
+            background: rgba(63, 81, 181, 0.05);
+        }
+
+        .stationery-preview {
+            width: 50px;
+            height: 60px;
+            margin: 0 auto 0.5rem;
+            border-radius: 4px;
+        }
+
+        .classic-preview {
+            background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+            border: 1px solid #dee2e6;
+        }
+
+        .spring-preview {
+            background: linear-gradient(to bottom, #fff8e1, #f1f8e9);
+            border: 1px solid #c8e6c9;
+        }
+
+        .autumn-preview {
+            background: linear-gradient(to bottom, #fff3e0, #fce4ec);
+            border: 1px solid #ffab91;
+        }
+
+        .vintage-preview {
+            background: linear-gradient(to bottom, #f3e5ab, #ede7b1);
+            border: 1px solid #d7ccc8;
+        }
+
+        .voice-options {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .voice-option {
+            margin-bottom: 1rem;
+        }
+
+        .voice-option input[type="checkbox"] {
+            margin-right: 0.5rem;
+        }
+
+        .voice-settings {
+            margin-top: 1rem;
+        }
+
+        .camera-input {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .offline-option {
+            background: rgba(232, 245, 233, 0.8);
+            border-left: 4px solid #4caf50;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+        }
+
+        .offline-service {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .service-info h5 {
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        .service-address {
+            background: rgba(76, 175, 80, 0.1);
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        .service-note {
+            font-size: 0.8rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #4caf50;
+            color: #4caf50;
+        }
+
+        .btn-outline:hover {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
         @media (max-width: 768px) {
             .generation-selector {
                 grid-template-columns: 1fr;
@@ -210,6 +361,10 @@
             
             .write-header h1 {
                 font-size: 1.8rem;
+            }
+
+            .stationery-selector {
+                grid-template-columns: repeat(2, 1fr);
             }
         }
     </style>
@@ -239,7 +394,102 @@
                         <li>진솔한 마음으로 자신의 경험과 생각을 공유해보세요</li>
                         <li>상대방의 세대에 대한 궁금한 점이나 배우고 싶은 점을 물어보세요</li>
                         <li>존중하는 마음으로 따뜻한 표현을 사용해주세요</li>
+                        <li>개인정보(주소, 전화번호 등)나 만남 제안은 보안상 제한됩니다</li>
                     </ul>
+                </div>
+
+                <div class="letter-options">
+                    <h4><i class="fas fa-palette"></i> 편지 옵션 선택</h4>
+                    
+                    <!-- 편지지 선택 -->
+                    <div class="form-group">
+                        <label>편지지 디자인</label>
+                        <div class="stationery-selector">
+                            <div class="stationery-option selected" onclick="selectStationery('classic')" data-type="classic">
+                                <div class="stationery-preview classic-preview"></div>
+                                <span>클래식</span>
+                            </div>
+                            <div class="stationery-option" onclick="selectStationery('spring')" data-type="spring">
+                                <div class="stationery-preview spring-preview"></div>
+                                <span>봄꽃</span>
+                            </div>
+                            <div class="stationery-option" onclick="selectStationery('autumn')" data-type="autumn">
+                                <div class="stationery-preview autumn-preview"></div>
+                                <span>가을단풍</span>
+                            </div>
+                            <div class="stationery-option" onclick="selectStationery('vintage')" data-type="vintage">
+                                <div class="stationery-preview vintage-preview"></div>
+                                <span>빈티지</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 음성 옵션 -->
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-volume-up"></i> 음성 읽기 옵션
+                            <span class="feature-badge">NEW</span>
+                        </label>
+                        <div class="voice-options">
+                            <div class="voice-option">
+                                <input type="checkbox" id="enableVoice" name="enableVoice">
+                                <label for="enableVoice">편지를 음성으로 읽어주기</label>
+                            </div>
+                            <div class="voice-settings" id="voiceSettings" style="display: none;">
+                                <select id="voiceType" name="voiceType">
+                                    <option value="young-female">젊은 여성 목소리</option>
+                                    <option value="young-male">젊은 남성 목소리</option>
+                                    <option value="mature-female">중년 여성 목소리</option>
+                                    <option value="mature-male">중년 남성 목소리</option>
+                                    <option value="elderly-female">할머니 목소리</option>
+                                    <option value="elderly-male">할아버지 목소리</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 카메라 입력 -->
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-camera"></i> 손글씨 편지 촬영
+                            <span class="feature-badge">NEW</span>
+                        </label>
+                        <div class="camera-input">
+                            <input type="file" id="letterPhoto" accept="image/*" capture="camera" style="display: none;">
+                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('letterPhoto').click()">
+                                <i class="fas fa-camera"></i> 편지 촬영하기
+                            </button>
+                            <div id="photoPreview" style="display: none;">
+                                <img id="previewImage" style="max-width: 100%; height: auto; border-radius: 8px; margin-top: 1rem;">
+                                <button type="button" class="btn btn-primary btn-small" onclick="convertToText()" style="margin-top: 0.5rem;">
+                                    <i class="fas fa-file-text"></i> 텍스트로 변환
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 오프라인 편지 옵션 -->
+                    <div class="form-group offline-option">
+                        <label>
+                            <i class="fas fa-envelope"></i> 오프라인 편지 서비스
+                            <span class="feature-badge">SPECIAL</span>
+                        </label>
+                        <div class="offline-service">
+                            <div class="service-info">
+                                <h5>청년 세대 전용 서비스</h5>
+                                <p>손글씨 편지를 본사로 보내주시면 검수 후 어르신께 직접 전달해드립니다.</p>
+                                <div class="service-address">
+                                    <strong>본사 주소:</strong> 서울시 강남구 테헤란로 123길 45, 20x80 빌딩 3층
+                                </div>
+                                <div class="service-note">
+                                    * 원본 프린트 후 전송해드립니다
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline" onclick="showOfflineGuide()">
+                                <i class="fas fa-info-circle"></i> 상세 안내
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -306,7 +556,7 @@
 
     <footer>
         <div class="footer-content">
-            <p>&copy; 2024 20 x 80 - 세대를 잇는 소통의 다리</p>
+            <p>&copy; 2025 20 x 80 - 세대를 잇는 소통의 다리</p>
         </div>
     </footer>
 
@@ -346,6 +596,75 @@
             }
         });
 
+        // 편지지 선택 함수
+        let selectedStationery = 'classic';
+        function selectStationery(type) {
+            document.querySelectorAll('.stationery-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+            selectedStationery = type;
+        }
+
+        // 음성 옵션 토글
+        document.getElementById('enableVoice').addEventListener('change', function() {
+            const voiceSettings = document.getElementById('voiceSettings');
+            voiceSettings.style.display = this.checked ? 'block' : 'none';
+        });
+
+        // 카메라 촬영 및 텍스트 변환
+        document.getElementById('letterPhoto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('photoPreview');
+                    const img = document.getElementById('previewImage');
+                    img.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function convertToText() {
+            // OCR 기능 시뮬레이션 (실제로는 Google Vision API 등 사용)
+            alert('OCR 기능이 구현중입니다. 현재는 수동으로 편지 내용을 입력해주세요.');
+        }
+
+        // 언어 필터링 함수
+        function checkInappropriateContent(text) {
+            const inappropriatePatterns = [
+                /\d{2,3}-\d{3,4}-\d{4}/, // 전화번호
+                /\d{5}-\d{3}/, // 우편번호
+                /(만나|만남|데이트|연애)/i, // 만남 관련
+                /(주소|집|댁|거주지)/i, // 주소 관련
+                /(성적|섹스|몸|은밀)/i, // 성적 콘텐츠
+                /(돈|금액|계좌|송금)/i // 금전 관련
+            ];
+            
+            for (let pattern of inappropriatePatterns) {
+                if (pattern.test(text)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // 오프라인 서비스 안내
+        function showOfflineGuide() {
+            alert(`오프라인 편지 서비스 안내
+
+1. 편지를 손글씨로 작성해주세요
+2. 봉투에 넣어 본사 주소로 발송
+3. 편지 검수 후 해당 세대 어르신께 전달
+4. 답장은 온라인으로 받아보실 수 있습니다
+
+본사 주소: 서울시 강남구 테헤란로 123길 45, 20x80 빌딩 3층
+
+* 부적절한 내용이 포함된 편지는 전달되지 않습니다.`);
+        }
+
         // 폼 제출 처리
         document.getElementById('letterForm').addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -374,6 +693,12 @@
                 alert('편지 내용은 1000자를 초과할 수 없습니다.');
                 return;
             }
+
+            // 언어 필터링 검사
+            if (checkInappropriateContent(title) || checkInappropriateContent(content)) {
+                alert('편지에 개인정보나 부적절한 내용이 포함되어 있습니다. 내용을 수정해주세요.');
+                return;
+            }
             
             // 제출 버튼 비활성화
             const submitButton = document.querySelector('button[type="submit"]');
@@ -390,14 +715,24 @@
                     body: JSON.stringify({
                         title: title,
                         content: content,
-                        generation: generation
+                        generation: generation,
+                        stationeryType: selectedStationery,
+                        voiceEnabled: document.getElementById('enableVoice').checked ? 1 : 0,
+                        voiceType: document.getElementById('enableVoice').checked ? document.getElementById('voiceType').value : null,
+                        hasPhoto: document.getElementById('letterPhoto').files.length > 0 ? 1 : 0,
+                        photoPath: null,
+                        isOffline: 0
                     })
                 });
                 
                 const result = await response.json();
                 
                 if (result.success) {
-                    alert(result.message);
+                    if (result.contentFiltered) {
+                        alert('편지가 전송되었습니다. 일부 내용은 검수 후 전달됩니다.');
+                    } else {
+                        alert(result.message);
+                    }
                     window.location.href = '/';
                 } else {
                     alert(result.message);
